@@ -1,0 +1,384 @@
+:root {
+  --cell: min(9.4vw, 92px);
+  --rows: 5;
+  --cols: 9;
+  --soil: #7c5a35;
+  --grass-a: #78b84f;
+  --grass-b: #6ead47;
+  --line: rgba(31, 74, 27, 0.28);
+  --ink: #17301d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, rgba(149, 202, 235, 0.92), rgba(211, 233, 187, 0.9) 48%, #5f8f45),
+    #8ec066;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+button {
+  font: inherit;
+}
+
+.game-shell {
+  width: min(1100px, 100%);
+  display: grid;
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(250, 255, 239, 0.86);
+  border: 2px solid rgba(39, 77, 33, 0.3);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 16px 40px rgba(27, 55, 20, 0.18);
+}
+
+.resources,
+.plant-tray {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sun-bank,
+.status-pill,
+.control-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(40, 80, 35, 0.25);
+  border-radius: 8px;
+  background: #f8f4d7;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.sun-icon {
+  color: #f6b927;
+  font-size: 1.5rem;
+  text-shadow: 0 1px 0 #8e5d12;
+}
+
+.status-pill {
+  background: #edf4e0;
+  min-width: 112px;
+}
+
+.seed,
+.control-button {
+  cursor: pointer;
+  border: 2px solid rgba(42, 82, 37, 0.34);
+  color: var(--ink);
+}
+
+.seed {
+  width: 118px;
+  height: 66px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  column-gap: 8px;
+  padding: 7px 9px;
+  background: #f1e7b8;
+  border-radius: 8px;
+}
+
+.seed:hover,
+.seed.selected {
+  outline: 3px solid #f7c84a;
+  background: #fff2b8;
+}
+
+.seed.disabled {
+  filter: grayscale(0.7);
+  opacity: 0.55;
+}
+
+.seed-art {
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.sunflower-art::before {
+  content: "🌻";
+  font-size: 2rem;
+}
+
+.peashooter-art::before {
+  content: "🌱";
+  font-size: 1.9rem;
+}
+
+.seed span:not(.seed-art),
+.seed strong {
+  text-align: left;
+  line-height: 1;
+}
+
+.control-button {
+  background: #d9ebc6;
+  min-width: 76px;
+}
+
+.control-button.ghost {
+  background: #eef4e8;
+}
+
+.message-line {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(250, 255, 239, 0.82);
+  border: 1px solid rgba(39, 77, 33, 0.22);
+  font-weight: 700;
+}
+
+.lawn-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 12px 14px 18px 10px;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, #704c2b 0 42px, transparent 42px),
+    linear-gradient(180deg, #9ed56d, #5d9d3d);
+  border: 3px solid rgba(43, 81, 34, 0.42);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.15), 0 20px 45px rgba(22, 55, 20, 0.2);
+}
+
+.mowers {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  align-items: center;
+  justify-items: center;
+  color: #c12e2e;
+  font-size: 1.6rem;
+  text-shadow: 0 2px 0 #5a1515;
+  z-index: 3;
+}
+
+.lawn {
+  position: relative;
+  width: calc(var(--cols) * var(--cell));
+  height: calc(var(--rows) * var(--cell));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  isolation: isolate;
+  background:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+    repeating-linear-gradient(90deg, var(--grass-a) 0 var(--cell), var(--grass-b) var(--cell) calc(var(--cell) * 2));
+  background-size: var(--cell) var(--cell), var(--cell) var(--cell), calc(var(--cell) * 2) 100%;
+  border: 2px solid rgba(31, 74, 27, 0.35);
+  overflow: hidden;
+}
+
+.cell {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.cell:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.plant,
+.zombie,
+.pea,
+.sun {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.plant {
+  width: calc(var(--cell) * 0.72);
+  height: calc(var(--cell) * 0.72);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cell) * 0.42);
+  filter: drop-shadow(0 5px 4px rgba(33, 57, 20, 0.35));
+}
+
+.plant::after {
+  position: absolute;
+  bottom: 4%;
+  left: 18%;
+  right: 18%;
+  height: 12%;
+  content: "";
+  border-radius: 50%;
+  background: rgba(30, 55, 20, 0.28);
+  z-index: -1;
+}
+
+.plant.sunflower::before {
+  content: "🌻";
+}
+
+.plant.peashooter::before {
+  content: "🌱";
+}
+
+.plant.damage {
+  animation: hurt 0.18s ease-in-out;
+}
+
+.zombie {
+  width: calc(var(--cell) * 0.7);
+  height: calc(var(--cell) * 0.82);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cell) * 0.48);
+  filter: drop-shadow(0 6px 3px rgba(25, 40, 20, 0.35));
+}
+
+.zombie::before {
+  content: "🧟";
+}
+
+.zombie.attack {
+  animation: bite 0.36s infinite alternate;
+}
+
+.healthbar {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 5%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(82, 16, 13, 0.36);
+  overflow: hidden;
+}
+
+.healthbar > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #8ed15f;
+}
+
+.pea {
+  width: calc(var(--cell) * 0.17);
+  height: calc(var(--cell) * 0.17);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #d8ff95, #4c9f34 60%, #27691f);
+  box-shadow: 0 0 0 2px rgba(39, 86, 30, 0.18);
+}
+
+.sun {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  color: #965c00;
+  background: radial-gradient(circle, #ffe978 0 42%, #f7b733 43% 72%, #df8f16 73%);
+  box-shadow: 0 4px 8px rgba(86, 54, 2, 0.26);
+  font-weight: 900;
+  z-index: 12;
+  animation: sunPulse 1.2s infinite ease-in-out;
+}
+
+.sun::before {
+  content: "+25";
+}
+
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #27491d;
+}
+
+.tips span {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(250, 255, 239, 0.72);
+  border: 1px solid rgba(39, 77, 33, 0.18);
+}
+
+@keyframes hurt {
+  50% {
+    transform: translate(-50%, -50%) scale(0.92);
+    filter: hue-rotate(120deg) drop-shadow(0 5px 4px rgba(33, 57, 20, 0.35));
+  }
+}
+
+@keyframes bite {
+  from {
+    translate: -3px 0;
+  }
+  to {
+    translate: 3px 0;
+  }
+}
+
+@keyframes sunPulse {
+  50% {
+    scale: 1.08;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --cell: 72px;
+  }
+
+  body {
+    padding: 10px;
+    place-items: start center;
+  }
+
+  .seed {
+    width: 110px;
+  }
+}

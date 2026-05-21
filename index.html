@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>简化版植物大战僵尸</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <section class="resources">
+          <div class="sun-bank">
+            <span class="sun-icon">☀</span>
+            <strong id="sunCount">150</strong>
+          </div>
+          <div class="status-pill" id="waveStatus">第 1 波准备中</div>
+          <div class="status-pill" id="gameClock">00:00</div>
+        </section>
+
+        <section class="plant-tray" aria-label="植物选择">
+          <button class="seed selected" data-plant="sunflower" type="button">
+            <span class="seed-art sunflower-art"></span>
+            <span>向日葵</span>
+            <strong>50</strong>
+          </button>
+          <button class="seed" data-plant="peashooter" type="button">
+            <span class="seed-art peashooter-art"></span>
+            <span>豌豆射手</span>
+            <strong>100</strong>
+          </button>
+          <button class="control-button" id="startButton" type="button">开始</button>
+          <button class="control-button ghost" id="resetButton" type="button">重开</button>
+        </section>
+      </header>
+
+      <section class="message-line" id="messageLine">选择植物后点击草坪格子种植。</section>
+
+      <section class="lawn-wrap">
+        <div class="mowers" aria-hidden="true">
+          <span>▰</span>
+          <span>▰</span>
+          <span>▰</span>
+          <span>▰</span>
+          <span>▰</span>
+        </div>
+        <div class="lawn" id="lawn" aria-label="草坪战场"></div>
+        <div class="sky-layer" id="skyLayer" aria-hidden="true"></div>
+      </section>
+
+      <footer class="tips">
+        <span>向日葵每隔数秒产出阳光。</span>
+        <span>豌豆射手只攻击同一行的僵尸。</span>
+        <span>僵尸进入房子即失败。</span>
+      </footer>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
